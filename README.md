@@ -1,5 +1,9 @@
 # Secure Code Analyzer
 
+[Türkçe](#türkçe) | [English](#english)
+
+## Türkçe
+
 Python, JavaScript ve Java kaynak kodunu güvenlik açısından inceleyen, Ollama üzerinde CPU ile yerel çalışan bir RAG sistemi.
 
 ## Grup
