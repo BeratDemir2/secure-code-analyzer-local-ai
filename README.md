@@ -78,6 +78,48 @@ Notlar:
 
 ## English
 
-Secure Code Analyzer reviews Python, JavaScript, and Java source files as text using local Ollama models on CPU. It retrieves relevant entries from a 956-entry CWE catalog, then combines the model review with source checks. The dedicated data-flow checks in this package cover Python and Java.
+Secure Code Analyzer reviews Python, JavaScript, and Java source code for security issues. It runs locally on CPU using Ollama. It reads source files as text and reports the CWE, source line, evidence, reason, and suggested fix.
 
-The [project archive](rag.zip) includes the [setup guide](HOW_TO_IMPLEMENT.md) in Turkish, example files, and the project's evaluation tool. The guide covers terminal use, Docker-hosted Ollama, and a separate Open WebUI knowledge-base setup. The results above were obtained with the command-line analyzer. See **Grup** for Team 5 members and course information, and [LICENSE](LICENSE) for the MIT license.
+### Team and license
+
+| Team | Member | Student ID | Course |
+| --- | --- | --- | --- |
+| 5 | Mehmet Berkay Yalçın | 22118080045 | Secure Coding |
+| 5 | Barış Yıldırım | 23118080081 | Secure Coding |
+| 5 | Berat Demir | 23118080762 | Scripting Languages |
+
+The project is released under the [MIT License](LICENSE).
+
+### How it works
+
+| Component | Role |
+| --- | --- |
+| MITRE CWE 5.0 catalog | Knowledge base with 956 weakness entries |
+| nomic-embed-text:v1.5 | Embeddings for the catalog and source queries |
+| qwen2.5-coder:3b | Local model that reviews code with the retrieved references |
+| Source and data-flow checks | Identify selected unsafe patterns. Dedicated data-flow analysis covers Python and Java. |
+
+### Setup and usage
+
+Extract [rag.zip](rag.zip). It contains the analyzer, CWE data, examples, evaluation scripts, and the [setup guide](HOW_TO_IMPLEMENT.md). The guide is in Turkish and covers Ollama, Ubuntu/WSL, Docker, and Open WebUI. For a quick terminal check, run these commands from the extracted folder with Ollama running.
+
+```sh
+ollama pull nomic-embed-text:v1.5
+ollama pull qwen2.5-coder:3b
+python3 rag.py index
+python3 rag.py analyze examples/multilingual/js_2_positive.js
+python3 rag.py analyze --no-rag examples/multilingual/js_2_positive.js
+```
+
+On Windows, use `py -3` in place of `python3`. Python 3.10 or later is required. The analyzer accepts up to 2,800 characters per source file. Open WebUI uses its own retrieval flow with the supplied CWE document. The reported measurements refer to the command-line analyzer.
+
+### Team-reported evaluation
+
+| Test set | With RAG | Without RAG |
+| --- | ---: | ---: |
+| Team benchmark suites | 106/109 | 96/109 |
+| OWASP Benchmark Java subset | 56/72 | 56/72 |
+| SecurityEval Python, target CWE detected | 50/121 | 50/121 |
+| Safe Python checks | 12/12 | 12/12 |
+
+Both command-line modes use the same static checks. The team benchmarks are results on the tested examples.
